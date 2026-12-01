@@ -31,6 +31,24 @@ create table if not exists public.quiz_responses (
 );
 
 
+-- Cached Gemini club picks, one row per (quiz answers + club list) combination,
+-- so the recommend-clubs Edge Function only calls Gemini for new combinations.
+-- Holds no student data. RLS is on with no policies: only the Edge Function
+-- (service role) can read or write it.
+create table if not exists public.quiz_recommendations (
+  cache_key       text primary key,
+  recommendations jsonb not null, -- [{ "id": 3, "reason": "..." }, ...]
+  created_at      timestamptz not null default now()
+);
+
+alter table public.quiz_recommendations enable row level security;
+
+-- The recommend-clubs Edge Function runs as service_role. It skips RLS but
+-- still needs table privileges, which newer projects don't grant by default.
+grant select on public.clubs to service_role;
+grant select, insert, update on public.quiz_recommendations to service_role;
+
+
 -- Events hosted by student organizations
 create table if not exists public.events (
   id bigint generated always as identity primary key,

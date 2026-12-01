@@ -59,6 +59,41 @@ to run twice).
 | ---------------- | --------------------------------- | ------------------ |
 | `clubs`          | name, description, category, tags | read               |
 | `quiz_responses` | quiz answers as JSON              | insert (not read)  |
+| `quiz_recommendations` | cached Gemini picks, no student data | nothing (Edge Function only) |
+
+## AI club recommendations
+
+`/results` calls the `recommend-clubs` Supabase Edge Function
+(`supabase/functions/recommend-clubs/index.ts`), which asks Google Gemini's **free tier** to pick
+3–5 clubs from the `clubs` table for the student's quiz answers.
+
+- **Stays free:** picks are cached in `quiz_recommendations`, so Gemini is only called for a new
+  combination of answers. Only quiz answers and club id/name/category/description are sent, and
+  the reply is capped at 300 tokens.
+- **Never breaks:** if Gemini errors or hits its rate limit, the app matches clubs by category
+  instead (`src/features/quiz/data/matchClubs.js`). Demo mode always uses this fallback.
+- **Private:** the Gemini key lives only in Supabase secrets, and no student info is sent.
+
+One-time setup (whoever owns the Supabase project):
+
+1. Get a free API key at [Google AI Studio](https://aistudio.google.com/apikey) (no credit card).
+2. Re-run `supabase/setup.sql` in the SQL Editor (adds the `quiz_recommendations` table).
+3. From `artifacts/cuseconnect`, deploy the function and set the key:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <your-project-ref>
+   npx supabase secrets set GEMINI_API_KEY=<your-key>
+   npx supabase functions deploy recommend-clubs
+   ```
+
+   No CLI? In the dashboard, open **Edge Functions → Deploy a new function → Via editor**, name it
+   `recommend-clubs`, paste `index.ts`, and add `GEMINI_API_KEY` under **Edge Functions → Secrets**.
+
+Optional secret `GEMINI_MODEL` overrides the model (default `gemini-flash-lite-latest`). Failures
+show in the dashboard under **Edge Functions → recommend-clubs → Logs**. The results page says
+"Picked for you by AI" when Gemini answered and "Matched to the interests you picked" for the
+fallback.
 
 ## Layout
 
@@ -123,6 +158,6 @@ A plain `<a href>` reloads the whole app, which wipes in-memory state such as qu
 
 - `/`: organizations page, converted from the static `Index.html` mockup; cards are placeholders.
 - `/quiz/1` → `/quiz/2` → `/quiz/3` → `/results`: built against `artifacts/quiz-wireframe.pdf`.
-  `/results` is a placeholder.
+  `/results` shows AI club recommendations (see below).
 - Events, Saved Orgs, Forms and Friends aren't built yet. The Welcome screen and real matching logic
   are separate stories.

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../../../App.jsx';
 
 /**
@@ -18,6 +18,8 @@ function renderQuiz(route = '/quiz/1') {
     ),
   };
 }
+
+afterEach(() => vi.unstubAllEnvs());
 
 const prompt = (name) => screen.getByRole('heading', { level: 1, name });
 
@@ -73,6 +75,8 @@ describe('answering the quiz', () => {
   });
 
   it('reaches the Results screen after all three questions', async () => {
+    // Demo mode keeps the Results page off the network.
+    vi.stubEnv('VITE_DEMO_MODE', 'true');
     const { user } = renderQuiz();
 
     await user.click(screen.getByRole('checkbox', { name: /Arts & design/ }));
@@ -84,7 +88,9 @@ describe('answering the quiz', () => {
     await user.click(screen.getByRole('radio', { name: /Weekly meetings/ }));
     await user.click(screen.getByRole('button', { name: 'See my matches' }));
 
-    expect(prompt('Your matches are coming soon')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Your club matches' }),
+    ).toBeInTheDocument();
   });
 });
 
