@@ -1,4 +1,4 @@
-import { useFavorites } from '../context/FavoritesContext.jsx';
+import { useFavorites } from '../features/organizations/context/FavoritesContext.jsx';
 import styles from './SaveButton.module.css';
 
 /**

@@ -13,7 +13,7 @@ const TOTAL = quizQuestions.length;
 export default function QuizPage() {
   const { step } = useParams();
   const navigate = useNavigate();
-  const { getAnswer, toggleAnswer, isAnswered } = useQuiz();
+  const { answers, getAnswer, toggleAnswer, isAnswered } = useQuiz();
 
   // Which step failed validation, rather than a plain boolean: the message then
   // clears itself whenever the step changes, including via the URL bar.
@@ -41,7 +41,13 @@ export default function QuizPage() {
       setUnansweredStep(stepNumber);
       return;
     }
-    navigate(isLastStep ? '/results' : `/quiz/${stepNumber + 1}`);
+    if (isLastStep) {
+      // Handing the answers over marks this as a new submission. Visiting
+      // /results any other way shows the last saved results instead.
+      navigate('/results', { state: { submittedAnswers: answers } });
+    } else {
+      navigate(`/quiz/${stepNumber + 1}`);
+    }
   };
 
   const goBack = () => navigate(`/quiz/${stepNumber - 1}`);

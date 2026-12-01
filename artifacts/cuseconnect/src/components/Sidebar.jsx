@@ -15,6 +15,7 @@ const navItems = [
   { label: 'Forms' },
   { label: 'Friends' },
   { label: 'Quiz', to: '/quiz' },
+  { label: 'My Matches', to: '/results' },
 ];
 
 export default function Sidebar() {

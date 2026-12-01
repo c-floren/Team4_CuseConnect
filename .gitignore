@@ -46,3 +46,6 @@ desktop.ini
 # Misc
 *.local
 coverage/
+
+# Supabase CLI cache (project link, versions) - created by `supabase link`
+.temp/
