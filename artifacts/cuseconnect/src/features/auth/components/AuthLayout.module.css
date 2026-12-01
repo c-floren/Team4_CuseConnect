@@ -1,0 +1,100 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-5) var(--space-4);
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.logo {
+  display: block;
+  width: 96px;
+  margin: 0 auto var(--space-4);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 0 0 var(--space-5);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Styles the plain form the auth pages render inside. */
+.form form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.form input {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.form button {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--orange);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form button:hover {
+  background: var(--orange-hover);
+}
+
+.form button:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  cursor: default;
+}
+
+.form input:focus-visible,
+.form button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.form [role='alert'] {
+  margin: 0;
+  color: var(--error);
+  font-size: var(--text-sm);
+}
+
+.form [role='status'] {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.footer {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--muted);
+}

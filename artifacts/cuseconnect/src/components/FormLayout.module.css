@@ -1,0 +1,133 @@
+.page {
+  flex: 1;
+  padding: var(--space-6) var(--space-6) var(--space-7);
+}
+
+.content {
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0 0 var(--space-5);
+  color: var(--muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.required {
+  color: var(--error);
+}
+
+.hint {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Every control inside a Field gets the same look. */
+.field input:not([type='radio']):not([type='checkbox']):not([type='file']),
+.field select,
+.field textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: var(--ink);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.back:focus-visible,
+.submit:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+}
+
+.footer {
+  margin-top: var(--space-5);
+}
+
+.submit {
+  padding: var(--space-3) var(--space-5);
+  background: var(--orange);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--orange-hover);
+}
+
+.submit:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  cursor: default;
+}
+
+.error,
+.success {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.error {
+  background: var(--error-soft);
+  border: 1px solid var(--error-line);
+  color: var(--error);
+}
+
+.success {
+  background: var(--orange-soft);
+  border: 1px solid var(--orange-line);
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  .title {
+    font-size: var(--text-xl);
+  }
+}

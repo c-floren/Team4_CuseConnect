@@ -1,6 +1,7 @@
 
 import { Link, NavLink } from 'react-router-dom';
 import logo from '../assets/cuseconnect-logo.png';
+import { useAuth } from '../features/auth/context/AuthContext.jsx';
 import styles from './Sidebar.module.css';
 
 /**
@@ -12,13 +13,18 @@ const navItems = [
   { label: 'Home', to: '/', end: true },
   { label: 'Events', to: '/events' },
   { label: 'Saved Orgs', to: '/saved' },
-  { label: 'Forms' },
-  { label: 'Friends' },
   { label: 'Quiz', to: '/quiz' },
   { label: 'My Matches', to: '/results' },
+  { label: 'Forms', to: '/forms' },
+  { label: 'Start a Club', to: '/start-a-club' },
+  { label: 'Manage Clubs', to: '/manage-clubs', staffOnly: true },
+  { label: 'Friends' },
 ];
 
 export default function Sidebar() {
+  const { isStaff } = useAuth();
+  const visibleItems = navItems.filter((item) => !item.staffOnly || isStaff);
+
   return (
     <aside className={styles.sidebar}>
       <Link className={styles.brand} to="/">
@@ -27,7 +33,7 @@ export default function Sidebar() {
 
       <nav aria-label="Main">
         <ul className={styles.navList}>
-          {navItems.map(({ label, to, end }) => (
+          {visibleItems.map(({ label, to, end }) => (
             <li key={label} className={to ? undefined : styles.unbuilt}>
               {to ? (
                 <NavLink

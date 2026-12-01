@@ -154,3 +154,203 @@ insert into public.clubs (name, description, category, tags, meets, image_url) v
    'sports', '{ultimate,frisbee,intramural}', 'Mon & Thu, 5 PM · Skytop Fields',
    'https://picsum.photos/seed/ultimate/200')
 on conflict (name) do nothing;
+
+
+-- ===========================================================================
+-- Forms, club requests, profiles and staff
+-- ===========================================================================
+
+-- ---------------------------------------------------------------------------
+-- Staff accounts. Make someone staff in the SQL Editor:
+--   insert into public.staff (user_id)
+--   select id from auth.users where email = 'someone@syr.edu';
+-- ---------------------------------------------------------------------------
+create table if not exists public.staff (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.staff enable row level security;
+grant select on public.staff to authenticated;
+
+drop policy if exists "Users can see their own staff row" on public.staff;
+create policy "Users can see their own staff row"
+  on public.staff for select
+  to authenticated
+  using (user_id = auth.uid());
+
+-- security definer so policies can check staff status without exposing the table.
+create or replace function public.is_staff()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (select 1 from public.staff where user_id = auth.uid());
+$$;
+
+grant execute on function public.is_staff() to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Profiles: one row per student, only readable/editable by that student.
+-- ---------------------------------------------------------------------------
+create table if not exists public.profiles (
+  id         uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  full_name  text,
+  major      text,
+  birthdate  date,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+grant select, insert, update on public.profiles to authenticated;
+
+drop policy if exists "Students read their own profile" on public.profiles;
+create policy "Students read their own profile"
+  on public.profiles for select to authenticated using (id = auth.uid());
+
+drop policy if exists "Students create their own profile" on public.profiles;
+create policy "Students create their own profile"
+  on public.profiles for insert to authenticated with check (id = auth.uid());
+
+drop policy if exists "Students update their own profile" on public.profiles;
+create policy "Students update their own profile"
+  on public.profiles for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Events: signed-in students can post events (Event Request form).
+-- ---------------------------------------------------------------------------
+alter table public.events
+  add column if not exists created_by uuid default auth.uid() references auth.users(id) on delete set null;
+alter table public.events add column if not exists category text;
+
+grant insert on public.events to authenticated;
+
+drop policy if exists "Signed-in students can post events" on public.events;
+create policy "Signed-in students can post events"
+  on public.events for insert
+  to authenticated
+  with check (created_by = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Club requests (Start a Club). Students see their own; staff see all and
+-- review them with review_club_request(), which adds approved clubs to `clubs`.
+-- ---------------------------------------------------------------------------
+create table if not exists public.club_requests (
+  id                bigint generated always as identity primary key,
+  submitted_by      uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name              text not null,
+  description       text not null,
+  category          text not null check (
+    category in ('arts', 'service', 'sports', 'tech', 'business', 'culture', 'media', 'outdoors')
+  ),
+  leadership        jsonb not null,          -- [{ "name": "...", "email": "...@syr.edu" }, ...]
+  advisor           text not null,
+  contact_email     text not null,
+  meeting           text,
+  social            text,
+  constitution_name text,                    -- file name only; no file storage yet
+  status            text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  created_at        timestamptz not null default now(),
+  reviewed_at       timestamptz
+);
+
+alter table public.club_requests enable row level security;
+grant select, insert on public.club_requests to authenticated;
+
+drop policy if exists "Students submit club requests" on public.club_requests;
+create policy "Students submit club requests"
+  on public.club_requests for insert to authenticated
+  with check (submitted_by = auth.uid() and status = 'pending');
+
+drop policy if exists "Students see their requests, staff see all" on public.club_requests;
+create policy "Students see their requests, staff see all"
+  on public.club_requests for select to authenticated
+  using (submitted_by = auth.uid() or public.is_staff());
+
+create or replace function public.review_club_request(request_id bigint, approve boolean)
+returns void
+language plpgsql security definer set search_path = public
+as $$
+declare
+  r public.club_requests;
+begin
+  if not public.is_staff() then
+    raise exception 'Only staff can review club requests';
+  end if;
+
+  update public.club_requests
+     set status = case when approve then 'approved' else 'rejected' end,
+         reviewed_at = now()
+   where id = request_id and status = 'pending'
+  returning * into r;
+
+  if not found then
+    raise exception 'Club request % not found or already reviewed', request_id;
+  end if;
+
+  if approve then
+    insert into public.clubs (name, description, category, meets)
+    values (r.name, r.description, r.category, r.meeting)
+    on conflict (name) do nothing;
+  end if;
+end;
+$$;
+
+grant execute on function public.review_club_request(bigint, boolean) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Funding requests. Students see their own; staff see all and review them.
+-- ---------------------------------------------------------------------------
+create table if not exists public.funding_requests (
+  id             bigint generated always as identity primary key,
+  submitted_by   uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  club_id        bigint not null references public.clubs(id) on delete cascade,
+  requester_name text not null,
+  email          text not null,
+  event_name     text not null,
+  purpose        text not null,
+  funding_source text not null check (funding_source in ('fundraising', 'student-engagement')),
+  needed_by      date not null,
+  items          jsonb not null,             -- [{ "description": "...", "amount": 12.5 }, ...]
+  total          numeric(10, 2) not null,
+  links          text[] not null default '{}',
+  file_names     text[] not null default '{}',
+  status         text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  created_at     timestamptz not null default now(),
+  reviewed_at    timestamptz
+);
+
+alter table public.funding_requests enable row level security;
+grant select, insert on public.funding_requests to authenticated;
+
+drop policy if exists "Students submit funding requests" on public.funding_requests;
+create policy "Students submit funding requests"
+  on public.funding_requests for insert to authenticated
+  with check (submitted_by = auth.uid() and status = 'pending');
+
+drop policy if exists "Students see their funding requests, staff see all" on public.funding_requests;
+create policy "Students see their funding requests, staff see all"
+  on public.funding_requests for select to authenticated
+  using (submitted_by = auth.uid() or public.is_staff());
+
+create or replace function public.review_funding_request(request_id bigint, approve boolean)
+returns void
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if not public.is_staff() then
+    raise exception 'Only staff can review funding requests';
+  end if;
+
+  update public.funding_requests
+     set status = case when approve then 'approved' else 'rejected' end,
+         reviewed_at = now()
+   where id = request_id and status = 'pending';
+
+  if not found then
+    raise exception 'Funding request % not found or already reviewed', request_id;
+  end if;
+end;
+$$;
+
+grant execute on function public.review_funding_request(bigint, boolean) to authenticated;

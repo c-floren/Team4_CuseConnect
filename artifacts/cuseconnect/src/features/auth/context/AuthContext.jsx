@@ -40,6 +40,30 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Staff can review club and funding requests. A user only ever sees their
+  // own row in `staff`, so a row coming back means they're staff.
+  const [isStaff, setIsStaff] = useState(false);
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) {
+      setIsStaff(false);
+      return undefined;
+    }
+
+    let active = true;
+    supabase
+      .from('staff')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle()
+      .then(({ data }) => active && setIsStaff(Boolean(data)));
+
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
   async function signUp(email, password) {
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -71,6 +95,7 @@ export function AuthProvider({ children }) {
     session,
     loading,
     isAuthenticated: Boolean(user),
+    isStaff,
     signUp,
     signIn,
     signOut,

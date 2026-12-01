@@ -1,0 +1,133 @@
+.page {
+  flex: 1;
+  padding: var(--space-6) var(--space-6) var(--space-7);
+}
+
+.title {
+  margin: 0 auto var(--space-5);
+  max-width: var(--wide-width);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--space-5);
+  align-items: start;
+  max-width: var(--wide-width);
+  margin: 0 auto;
+}
+
+.filters,
+.list {
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.label + .control {
+  margin-bottom: var(--space-3);
+}
+
+.control {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: var(--ink);
+}
+
+.count {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line);
+}
+
+.item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.formTitle {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.description {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.owner {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--faint);
+}
+
+.start {
+  flex: 0 0 auto;
+  padding: var(--space-2) var(--space-4);
+  background: var(--orange);
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.start:hover {
+  background: var(--orange-hover);
+}
+
+.control:focus-visible,
+.start:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

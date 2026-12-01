@@ -1,11 +1,15 @@
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function LoginPage() {
-  const { signIn } = useAuth();
+  const { signIn, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Back to the page they were sent here from, or Home.
+  const destination = location.state?.from ?? '/';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,7 +23,7 @@ export default function LoginPage() {
 
     try {
       await signIn(email, password);
-      navigate('/events');
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message || 'Unable to sign in.');
     } finally {
@@ -27,10 +31,20 @@ export default function LoginPage() {
     }
   }
 
+  if (isAuthenticated) {
+    return <Navigate to={destination} replace />;
+  }
+
   return (
-    <main>
-      <h1>Welcome Back to CuseConnect</h1>
-      <p>Sign in to connect with your campus community.</p>
+    <AuthLayout
+      title="Welcome back to CuseConnect"
+      subtitle="Sign in to connect with your campus community."
+      footer={
+        <>
+          Don't have an account? <Link to="/register">Create one</Link>
+        </>
+      }
+    >
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="email">Email address</label>
@@ -57,10 +71,6 @@ export default function LoginPage() {
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
       </form>
-
-      <p>
-        Don't have an account? <Link to="/register">Create one</Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }
