@@ -10,6 +10,10 @@ const query = vi.hoisted(() => ({ result: { data: [], error: null } }));
 
 vi.mock('../../../lib/supabaseClient.js', () => ({
   supabase: {
+    auth: {
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      getSession: () => Promise.resolve({ data: { session: null }, error: null }),
+    },
     from: () => ({
       select: () => ({
         order: () => Promise.resolve(query.result),

@@ -1,4 +1,4 @@
-import SaveButton from './SaveButton.jsx';
+import SaveButton from '../../../components/SaveButton.jsx';
 import styles from './OrgCard.module.css';
 
 /**
