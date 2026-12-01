@@ -1,10 +1,12 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function RegisterPage() {
   const { signUp } = useAuth();
+  const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,7 +36,7 @@ export default function RegisterPage() {
       const data = await signUp(email, password);
 
       if (data.session) {
-        setMessage('Account created successfully. You are signed in.');
+        navigate('/', { replace: true });
       } else {
         setMessage('Account created! Check your email to confirm your account.');
       }
@@ -46,9 +48,15 @@ export default function RegisterPage() {
   }
 
   return (
-    <main>
-      <h1>Create your CuseConnect account</h1>
-      <p>Join your campus community.</p>
+    <AuthLayout
+      title="Create your CuseConnect account"
+      subtitle="Join your campus community."
+      footer={
+        <>
+          Already have an account? <Link to="/login">Sign in</Link>
+        </>
+      }
+    >
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="email">Email address</label>
@@ -85,10 +93,6 @@ export default function RegisterPage() {
           {loading ? 'Creating account...' : 'Create account'}
         </button>
       </form>
-
-      <p>
-        Already have an account? <Link to="/login">Sign in</Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }

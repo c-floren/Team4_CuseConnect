@@ -2,17 +2,21 @@
 import { isDemoMode } from '../../../lib/demoMode.js';
 import { demoEvents } from './demoEvents.js';
 
+/** Upcoming only, soonest first. */
+function upcoming(events) {
+  const now = new Date();
+  return events
+    .filter((event) => new Date(event.event_date) >= now)
+    .sort((a, b) => new Date(a.event_date) - new Date(b.event_date));
+}
+
 /**
- * Retrieves upcoming events from demo data or Supabase.
+ * Retrieves upcoming events from demo data or Supabase. Events posted through
+ * the Event Request form are rows in the same Supabase table.
  */
 export async function getEvents() {
   if (isDemoMode()) {
-    return demoEvents
-      .filter((event) => new Date(event.event_date) >= new Date())
-      .sort(
-        (a, b) =>
-          new Date(a.event_date) - new Date(b.event_date),
-      );
+    return upcoming(demoEvents);
   }
 
   const { supabase } = await import('../../../lib/supabaseClient.js');

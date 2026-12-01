@@ -60,6 +60,10 @@ to run twice).
 | `clubs`          | name, description, category, tags | read               |
 | `quiz_responses` | quiz answers as JSON              | insert (not read)  |
 | `quiz_recommendations` | cached Gemini picks, no student data | nothing (Edge Function only) |
+| `events`         | upcoming events                    | read; signed-in students can post |
+| `club_requests`, `funding_requests` | form submissions | insert; read own (staff read all) |
+| `profiles`       | student name, major, birthdate     | read/write own row |
+| `staff`          | staff user ids                     | read own row |
 
 ## AI club recommendations
 
@@ -156,8 +160,45 @@ A plain `<a href>` reloads the whole app, which wipes in-memory state such as qu
 
 ## Current status
 
-- `/`: organizations page, converted from the static `Index.html` mockup; cards are placeholders.
-- `/quiz/1` → `/quiz/2` → `/quiz/3` → `/results`: built against `artifacts/quiz-wireframe.pdf`.
-  `/results` shows AI club recommendations (see below).
-- Events, Saved Orgs, Forms and Friends aren't built yet. The Welcome screen and real matching logic
-  are separate stories.
+Every page needs a signed-in student; logged-out visitors are sent to `/login`, which returns them
+to the page they asked for (or Home). Log out and the profile are in the top bar.
+
+| Route | Page |
+| --- | --- |
+| `/login`, `/register` | Sign in / create account |
+| `/` | Explore Clubs (Supabase `clubs`) |
+| `/events` | Upcoming events (Supabase `events` + events posted through the Event Request form) |
+| `/saved` | Saved Orgs |
+| `/quiz/1`–`/quiz/3` → `/results` | Matching quiz → AI recommendations; `/results` is also "My Matches" |
+| `/forms` | Forms list + "Your submissions" → `/forms/event-request`, `/forms/funding-request` |
+| `/start-a-club` | Submit a new club for approval; lists your requests and their status |
+| `/manage-clubs` | Staff only: approve/reject club and funding requests |
+| `/profile` | Account email, editable details, saved clubs |
+
+Everything is stored in Supabase:
+
+| Page | Table | Notes |
+| --- | --- | --- |
+| Event Request | `events` | Shows on `/events` right away |
+| Funding Request | `funding_requests` | Students see their own; staff review |
+| Start a Club | `club_requests` | Approving adds the club to `clubs`, so it appears on Explore Clubs and in quiz matches |
+| Profile | `profiles` | One row per student |
+| — | `staff` | Who can open Manage Clubs |
+
+Uploaded files (constitutions, receipts) are recorded by name only; there's no file storage yet.
+
+**Making someone staff:** run this in the Supabase SQL Editor (they must have signed up first):
+
+```sql
+insert into public.staff (user_id)
+select id from auth.users where email = 'someone@syr.edu';
+```
+
+**Tests** never touch the shared database: `src/test/setup.js` blocks real network requests and
+signs tests in as a staff member. Use `src/test/fakeSupabase.js` for an in-memory database.
+
+**Not in the app:** Friends (still "Soon": only placeholder content existed). The standalone HTML
+files in `artifacts/` (`forms.html`, `event_request.html`, `funding_request.html`, `submit_club.html`,
+`staff.html`, `profile.html`, `friends.html`, `welcome.html`, `Login.html`, `club-discovery_1.html`,
+`homescreen/`, `connected_pages/`) are the original mockups. The React pages above replace them;
+don't link to them from the app.
