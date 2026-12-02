@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CuseConnect — Advise a Club</title>
+  <link rel="stylesheet" href="advise_club.css">
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="mainSidebar">
+      <div class="brand">
+        <img class="logo" src="cuseconnect-logo.png" alt="CuseConnect logo">
+      </div>
+
+      <nav class="nav-group">
+        <a href="_cuseconnect.html" class="nav-item">Home</a>
+        <a href="events.html" class="nav-item">Events</a>
+        <a href="#" class="nav-item">Saved Orgs</a>
+        <a href="forms.html" class="nav-item">Forms</a>
+        <a href="friends.html" class="nav-item">Friends</a>
+        <a href="submit_club.html" class="nav-item">Start a Club</a>
+      </nav>
+    </aside>
+
+    <!-- Main column -->
+    <div class="main">
+      <header class="topbar">
+        <a href="profile.html" class="avatar">SO</a>
+      </header>
+
+      <div class="page">
+        <div class="page-header">
+          <h1 class="page-title">Advise a Club</h1>
+          <p class="page-subtitle">Faculty and staff: let us know which club you'd like to serve as advisor for.</p>
+        </div>
+
+        <form id="adviseForm" class="advise-form">
+
+          <div class="form-row">
+            <label for="adviserName">Your name <span class="required">*</span></label>
+            <input type="text" id="adviserName" placeholder="e.g. Dr. Jane Smith" required>
+          </div>
+
+          <div class="form-row">
+            <label for="adviserEmail">SYR email <span class="required">*</span></label>
+            <input type="email" id="adviserEmail" placeholder="abc123@syr.edu" required>
+          </div>
+
+          <div class="form-row">
+            <label for="adviserContact">Primary contact (phone number) <span class="required">*</span></label>
+            <input type="tel" id="adviserContact" placeholder="e.g. (315) 555-0123" required>
+          </div>
+
+          <div class="form-row">
+            <label for="adviserDept">Department / title <span class="required">*</span></label>
+            <input type="text" id="adviserDept" placeholder="e.g. School of Information Studies, Associate Professor" required>
+          </div>
+
+          <div class="form-row">
+            <label for="adviseClubName">Which club would you like to advise? <span class="required">*</span></label>
+            <input type="text" id="adviseClubName" placeholder="e.g. Chess Club" required>
+          </div>
+
+          <div class="form-row">
+            <label for="adviserAvailability">Availability <span class="required">*</span></label>
+            <input type="text" id="adviserAvailability" placeholder="e.g. Tuesdays and Thursdays after 3pm">
+          </div>
+
+          <div class="form-row">
+            <label for="adviserReason">Why would you like to advise this club? <span class="required">*</span></label>
+            <textarea id="adviserReason" rows="4" placeholder="Relevant experience, connection to the club, what you hope to bring to the role..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-accept submit-btn">Submit</button>
+
+          <p id="submitSuccess" class="submit-success" hidden>
+            Thanks — your interest in advising has been submitted and is awaiting staff review.
+          </p>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="advise_club.js"></script>
+</body>
+</html>
