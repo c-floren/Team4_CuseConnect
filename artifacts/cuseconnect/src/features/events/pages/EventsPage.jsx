@@ -1,26 +1,56 @@
 
 import { useEffect, useState } from 'react';
 import { getEvents } from '../data/getEvents.js';
+import { getEventRsvpCounts } from '../data/eventRsvps.js';
 import EventCard from '../components/EventCard.jsx';
 import styles from './EventsPage.module.css';
 
 export default function EventsPage() {
   const [events, setEvents] = useState(null);
+  const [rsvpCounts, setRsvpCounts] = useState(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
 
-    getEvents()
-      .then((data) => active && setEvents(data))
-      .catch((error) => {
-  console.error('Events page loading failed:', error);
+    async function loadEvents() {
+      try {
+        const data = await getEvents();
 
-  if (active) {
-    setFailed(true);
-  }
-});
-      
+        if (!active) return;
+
+        setEvents(data);
+
+        if (data.length === 0) {
+          setRsvpCounts({});
+          return;
+        }
+
+        try {
+          const counts = await getEventRsvpCounts(
+            data.map((event) => event.id),
+          );
+
+          if (active) {
+            setRsvpCounts(counts);
+          }
+        } catch (error) {
+          console.error('Unable to load RSVP counts:', error);
+
+          if (active) {
+            setRsvpCounts(null);
+          }
+        }
+      } catch (error) {
+        console.error('Events page loading failed:', error);
+
+        if (active) {
+          setFailed(true);
+        }
+      }
+    }
+
+    loadEvents();
 
     return () => {
       active = false;
@@ -51,7 +81,10 @@ export default function EventsPage() {
         <ul className={styles.grid}>
           {events.map((event) => (
             <li key={event.id}>
-              <EventCard event={event} />
+              <EventCard
+                event={event}
+                rsvpCount={rsvpCounts?.[event.id] ?? null}
+              />
             </li>
           ))}
         </ul>
@@ -59,3 +92,4 @@ export default function EventsPage() {
     </main>
   );
 }
+

@@ -1,7 +1,7 @@
 
 import styles from './EventCard.module.css';
 
-export default function EventCard({ event }) {
+export default function EventCard({ event, rsvpCount = null }) {
   const eventDate = new Date(event.event_date);
 
   const formattedDate = eventDate.toLocaleDateString('en-US', {
@@ -33,6 +33,14 @@ export default function EventCard({ event }) {
         <span>📍 {event.location}</span>
         <span>🏫 {event.club?.name || 'Student Organization'}</span>
       </div>
+
+      <div className={styles.attendance} aria-live="polite">
+        <span>👥</span>
+        {rsvpCount === null
+          ? 'Attendance count unavailable'
+          : `${rsvpCount} ${rsvpCount === 1 ? 'student' : 'students'} attending`}
+      </div>
     </article>
   );
 }
+
