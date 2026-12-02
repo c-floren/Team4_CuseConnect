@@ -21,6 +21,82 @@
   list-style: none;
 }
 
+.message {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Search and filter controls */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  max-width: 900px;
+  margin: 0 auto var(--space-6);
+}
+
+.searchInput,
+.categorySelect {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 220px;
+}
+
+.searchInput::placeholder {
+  color: var(--faint);
+}
+
+.categorySelect {
+  cursor: pointer;
+}
+
+/* Navy focus ring, matching the rest of the app. */
+.searchInput:focus-visible,
+.categorySelect:focus-visible,
+.clearButton:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.clearButton {
+  padding: var(--space-3) var(--space-4);
+  background: var(--orange);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.clearButton:hover {
+  background: var(--orange-hover);
+}
+
+/* Shown when saving or unsaving a club fails */
+.saveError {
+  max-width: var(--wide-width);
+  margin: 0 auto var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--error-soft);
+  border: 1px solid var(--error-line);
+  border-radius: var(--radius-sm);
+  color: var(--error);
+  text-align: center;
+}
+
 @media (max-width: 720px) {
   .page {
     padding: var(--space-5) var(--space-4) var(--space-6);
@@ -34,70 +110,7 @@
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: var(--space-4);
   }
-}
 
-.message {
-  margin: 0;
-  color: var(--muted);
-  text-align: center;
-}
-/* Search and Filter Controls */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  max-width: 900px;
-  margin: 0 auto 30px;
-}
-
-/* Search Bar */
-.searchInput {
-  flex: 1;
-  min-width: 220px;
-  padding: 12px 16px;
-  border: 1px solid #555;
-  border-radius: 8px;
-  background-color: #242424;
-  color: #fff;
-  font-size: 15px;
-}
-
-.searchInput:focus {
-  outline: 2px solid #f76900;
-  outline-offset: 2px;
-}
-
-/* Category Dropdown */
-.categorySelect {
-  padding: 12px 16px;
-  border: 1px solid #555;
-  border-radius: 8px;
-  background-color: #242424;
-  color: #fff;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-/* Clear Filters Button */
-.clearButton {
-  padding: 12px 18px;
-  border: none;
-  border-radius: 8px;
-  background-color: #f76900;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.clearButton:hover {
-  background-color: #d85c00;
-}
-
-@media (max-width: 720px) {
   .filters {
     flex-direction: column;
     align-items: stretch;
@@ -107,31 +120,23 @@
     flex: initial;
     width: 100%;
     min-width: 0;
-    box-sizing: border-box;
   }
 
   .categorySelect,
   .clearButton {
     width: 100%;
-    box-sizing: border-box;
   }
 }
 
-/* Display club cards in one column on phones */
+/* One column of club cards on phones */
 @media (max-width: 480px) {
   .grid {
     grid-template-columns: 1fr;
   }
 }
 
-/* Shown when saving or unsaving a club fails */
-.saveError {
-  max-width: var(--wide-width);
-  margin: 0 auto var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  background: var(--error-soft);
-  border: 1px solid var(--error-line);
-  border-radius: var(--radius-sm);
-  color: var(--error);
-  text-align: center;
+@media (prefers-reduced-motion: reduce) {
+  .clearButton {
+    transition: none;
+  }
 }
