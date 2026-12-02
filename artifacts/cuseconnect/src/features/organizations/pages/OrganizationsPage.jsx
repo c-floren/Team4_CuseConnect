@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { CATEGORIES } from '../../../lib/categories.js';
 import { getClubs } from '../data/getClubs.js';
+import { filterClubs } from '../data/filterClubs.js';
 import { useFavorites } from '../context/FavoritesContext.jsx';
 import OrgCard from '../components/OrgCard.jsx';
 import styles from './OrganizationsPage.module.css';
@@ -23,20 +25,9 @@ export default function OrganizationsPage() {
     };
   }, []);
 
-  // Filter clubs by name AND category
-  const filteredClubs = (clubs ?? []).filter((club) => {
-    const matchesSearch = club.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+  // Keep clubs whose name or tags match the search, within the chosen category.
+  const filteredClubs = filterClubs(clubs ?? [], searchTerm, selectedCategory);
 
-    const matchesCategory =
-      selectedCategory === 'all' ||
-      club.category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
-  });
-
-  // Reset search and category filters
   const clearFilters = () => {
     setSearchTerm('');
     setSelectedCategory('all');
@@ -46,48 +37,35 @@ export default function OrganizationsPage() {
     <main className={styles.page}>
       <h1 className={styles.title}>Explore Clubs</h1>
 
-      {/* Search and Filter Controls */}
-<div className={styles.filters}>
+      <div className={styles.filters}>
+        <input
+          type="search"
+          className={styles.searchInput}
+          placeholder="Search clubs by name or tag…"
+          aria-label="Search clubs by name or tag"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+        />
 
-  {/* Search Bar */}
-  <input
-    type="search"
-    className={styles.searchInput}
-    placeholder="Search clubs by name..."
-    aria-label="Search clubs by name"
-    value={searchTerm}
-    onChange={(event) => setSearchTerm(event.target.value)}
-  />
+        <select
+          id="category-filter"
+          className={styles.categorySelect}
+          aria-label="Filter clubs by category"
+          value={selectedCategory}
+          onChange={(event) => setSelectedCategory(event.target.value)}
+        >
+          <option value="all">All Categories</option>
+          {CATEGORIES.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.label}
+            </option>
+          ))}
+        </select>
 
-  {/* Category Dropdown */}
-  <select
-    id="category-filter"
-    className={styles.categorySelect}
-    aria-label="Filter clubs by category"
-    value={selectedCategory}
-    onChange={(event) => setSelectedCategory(event.target.value)}
-  >
-    <option value="all">All Categories</option>
-    <option value="tech">Technology</option>
-    <option value="media">Media</option>
-    <option value="outdoors">Outdoors</option>
-    <option value="service">Community Service</option>
-    <option value="business">Business</option>
-    <option value="culture">Culture</option>
-    <option value="arts">Arts</option>
-    <option value="sports">Sports</option>
-  </select>
-
-  {/* Clear Filters Button */}
-  <button
-    type="button"
-    className={styles.clearButton}
-    onClick={clearFilters}
-  >
-    Clear Filters
-  </button>
-
-</div>
+        <button type="button" className={styles.clearButton} onClick={clearFilters}>
+          Clear Filters
+        </button>
+      </div>
 
       {/* Shown when saving or unsaving a club fails */}
       {errorMessage && (
@@ -96,7 +74,6 @@ export default function OrganizationsPage() {
         </p>
       )}
 
-      {/* Display Clubs */}
       {failed ? (
         <p className={styles.message} role="alert">
           We couldn't load clubs right now. Try refreshing the page.
@@ -117,6 +94,8 @@ export default function OrganizationsPage() {
                 id={club.id}
                 name={club.name}
                 description={club.description}
+                meets={club.meets}
+                tags={club.tags}
               />
             </li>
           ))}
